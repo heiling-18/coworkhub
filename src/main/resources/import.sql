@@ -69,3 +69,7 @@ INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (3, 10, 1000.00, 8, 3);
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (4, 6, 5000.00, 10, 1);
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (5, 1, 12000.00, 14, 2);
+-- Incidencias de ejemplo (reservas COMPLETED)
+INSERT INTO incidents (id, type, description, created_at, booking_id) VALUES (1, 'EQUIPMENT', 'El proyector presenta parpadeo intermitente en el puerto HDMI', NOW() - INTERVAL 2 DAY, 3);
+INSERT INTO incidents (id, type, description, created_at, booking_id) VALUES (2, 'CLEANING', 'La mesa principal tenía restos de café de la reserva anterior', NOW() - INTERVAL 6 DAY, 5);
+INSERT INTO incidents (id, type, description, created_at, booking_id) VALUES (3, 'NOISE', 'Ruido constante de mantenimiento en el pasillo cercano a la sala', NOW() - INTERVAL 9 DAY, 6);

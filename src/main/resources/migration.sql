@@ -8,6 +8,7 @@
 -- ============================================================================
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `incidents`;
 DROP TABLE IF EXISTS `booking_items`;
 DROP TABLE IF EXISTS `bookings`;
 DROP TABLE IF EXISTS `user_accounts`;
@@ -126,6 +127,16 @@ CREATE TABLE `user_accounts` (
   UNIQUE KEY `UKr3au8txwg06sajwqs7ccpmk6j` (`member_id`),
   CONSTRAINT `FKi5xgh0k33trcuvdqc0dhokec` FOREIGN KEY (`member_id`) REFERENCES `members` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+CREATE TABLE `incidents` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `booking_id` bigint NOT NULL,
+  `created_at` datetime(6) NOT NULL,
+  `description` varchar(500) NOT NULL,
+  `type` enum('CLEANING','EQUIPMENT','NOISE','OTHER') NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_incident_booking` (`booking_id`),
+  CONSTRAINT `FK_incidents_booking` FOREIGN KEY (`booking_id`) REFERENCES `bookings` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 SET FOREIGN_KEY_CHECKS = 1;
 
@@ -196,3 +207,7 @@ INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (3, 10, 1000.00, 8, 3);
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (4, 6, 5000.00, 10, 1);
 INSERT INTO booking_items (id, quantity, applied_unit_price, booking_id, service_id) VALUES (5, 1, 12000.00, 14, 2);
+-- Incidencias de ejemplo (reservas COMPLETED)
+INSERT INTO incidents (id, type, description, created_at, booking_id) VALUES (1, 'EQUIPMENT', 'El proyector presenta parpadeo intermitente en el puerto HDMI', NOW() - INTERVAL 2 DAY, 3);
+INSERT INTO incidents (id, type, description, created_at, booking_id) VALUES (2, 'CLEANING', 'La mesa principal tenía restos de café de la reserva anterior', NOW() - INTERVAL 6 DAY, 5);
+INSERT INTO incidents (id, type, description, created_at, booking_id) VALUES (3, 'NOISE', 'Ruido constante de mantenimiento en el pasillo cercano a la sala', NOW() - INTERVAL 9 DAY, 6);

@@ -1,7 +1,7 @@
 // Vista "Reservas": listar, crear, ver detalle, cambiar servicios, confirmar, cancelar y completar
 import { GET, POST, DELETE } from '../api.js';
 import {
-  esc, dinero, fecha, hora, diaISO, insignia, ESTADOS_RESERVA,
+  esc, dinero, fecha, hora, diaISO, insignia, ESTADOS_RESERVA, TIPOS_INCIDENCIA,
   abrirModal, confirmar, toast, toastError, campos, leer
 } from '../ui.js';
 
@@ -67,6 +67,7 @@ function tabla(lista) {
         <td>${insignia(r.estado, ESTADOS_RESERVA)}</td><td class="derecha">${dinero(r.costoTotal)}</td>
         <td class="acciones">
           <button class="btn sec chico" data-accion="ver" data-id="${r.id}">Ver</button>
+          ${!staff && ['CONFIRMED', 'COMPLETED'].includes(r.estado) ? `<button class="btn sec chico" data-accion="incidencia" data-id="${r.id}">Incidencia</button>` : ''}
           ${staff && r.estado === 'PENDING' ? `<button class="btn chico" data-accion="confirmar" data-id="${r.id}">Confirmar</button>` : ''}
           ${staff && r.estado === 'CONFIRMED' ? `<button class="btn chico" data-accion="completar" data-id="${r.id}">Completar</button>` : ''}
           ${activa ? `<button class="btn peligro chico" data-accion="cancelar" data-id="${r.id}">Cancelar</button>` : ''}
@@ -77,6 +78,7 @@ function tabla(lista) {
 async function accion(tipo, id) {
   try {
     if (tipo === 'ver') return await verDetalle(id);
+    if (tipo === 'incidencia') return reportarIncidencia(id);
     if (tipo === 'confirmar') {
       await POST(`/api/reservas/${id}/confirmar`);
       toast(`Reserva ${id} confirmada`, 'exito');
@@ -200,6 +202,25 @@ export async function abrirNuevaReserva(ctx, preset = {}, alCrear) {
       const r = await POST('/api/reservas', cuerpo);
       toast(`Reserva #${r.id} creada. Sala ${dinero(r.costoSala)} + servicios ${dinero(r.costoServicios)} = ${dinero(r.costoTotal)}`, 'exito');
       if (alCrear) await alCrear();
+    }
+  });
+}
+
+function reportarIncidencia(reservaId) {
+  const lista = [
+    { n: 'tipo', l: 'Tipo de incidencia', t: 'select', req: true, completo: true,
+      vacio: 'Elija un tipo', opciones: Object.entries(TIPOS_INCIDENCIA).map(([v, l]) => ({ v, l })) },
+    { n: 'descripcion', l: 'Descripción (máx. 500 caracteres)', t: 'textarea', req: true, completo: true,
+      rows: 3, maxlength: 500, placeholder: 'Describe el problema encontrado en la sala...' }
+  ];
+  abrirModal({
+    titulo: `Reportar incidencia · Reserva #${reservaId}`,
+    textoBoton: 'Enviar reporte',
+    cuerpo: campos(lista),
+    alEnviar: async form => {
+      const datos = leer(form, lista);
+      const res = await POST(`/api/reservas/${reservaId}/incidencia`, datos);
+      toast(`Incidencia #${res.id} reportada correctamente`, 'exito');
     }
   });
 }
