@@ -100,9 +100,13 @@ public class ManejadorErrores {
         return responder(HttpStatus.FORBIDDEN, mensaje, "ACCESO_DENEGADO");
     }
 
-    /** 409: respaldo de RN-11 si la base de datos rechaza un duplicado. */
+    /** 409: respaldo de RN-11 (y EX-02 para incidencias) si la base de datos rechaza un duplicado. */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ErrorRespuesta> integridad(DataIntegrityViolationException e) {
+        String detalle = e.getMostSpecificCause().getMessage();
+        if (detalle != null && detalle.contains("uk_incident_booking")) {
+            return responder(HttpStatus.CONFLICT, "La reserva ya tiene una incidencia registrada", "EX-02");
+        }
         return responder(HttpStatus.CONFLICT, "El registro está duplicado o en uso", "RN-11");
     }
 

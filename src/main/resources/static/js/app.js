@@ -8,6 +8,7 @@ import * as disponibilidad from './vistas/disponibilidad.js';
 import * as reservas from './vistas/reservas.js';
 import * as miembros from './vistas/miembros.js';
 import * as catalogos from './vistas/catalogos.js';
+import * as incidencias from './vistas/incidencias.js';
 
 const s = sesion.obtener();
 if (!s?.token) location.href = 'index.html';
@@ -26,6 +27,7 @@ const VISTAS = [
   { id: 'disponibilidad', titulo: 'Disponibilidad', modulo: disponibilidad, roles: ['ADMIN', 'RECEPTIONIST', 'MEMBER'] },
   { id: 'reservas', titulo: ctx.esMiembro ? 'Mis reservas' : 'Reservas', modulo: reservas, roles: ['ADMIN', 'RECEPTIONIST', 'MEMBER'] },
   { id: 'miembros', titulo: 'Miembros', modulo: miembros, roles: ['ADMIN', 'RECEPTIONIST'] },
+  { id: 'incidencias', titulo: 'Incidencias', modulo: incidencias, roles: ['ADMIN', 'RECEPTIONIST'] },
   { id: 'catalogos', titulo: 'Catálogos', modulo: catalogos, roles: ['ADMIN', 'RECEPTIONIST', 'MEMBER'] }
 ].filter(v => v.roles.includes(s?.rol));
 

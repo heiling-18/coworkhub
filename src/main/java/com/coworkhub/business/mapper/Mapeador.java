@@ -53,4 +53,11 @@ public final class Mapeador {
                                 i.getQuantity(), i.getAppliedUnitPrice(), i.subtotal()))
                         .toList());
     }
+
+    public static IncidenciaRespuesta aIncidencia(Incident i) {
+        Booking b = i.getBooking();
+        return new IncidenciaRespuesta(i.getId(), b.getId(), b.getRoom().getId(), b.getRoom().getName(),
+                b.getMember().getId(), b.getMember().getFullName(),
+                i.getType(), i.getDescription(), i.getCreatedAt());
+    }
 }

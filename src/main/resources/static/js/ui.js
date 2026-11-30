@@ -35,6 +35,7 @@ export function diaISO(dias = 0) {
 export const ESTADOS_RESERVA = { PENDING: 'Pendiente', CONFIRMED: 'Confirmada', COMPLETED: 'Completada', CANCELLED: 'Cancelada' };
 export const ESTADOS_MIEMBRO = { ACTIVE: 'Activo', SUSPENDED: 'Suspendido' };
 export const TIPOS_SALA = { MEETING_ROOM: 'Sala de reuniones', PRIVATE_OFFICE: 'Oficina privada', DESK: 'Escritorio' };
+export const TIPOS_INCIDENCIA = { EQUIPMENT: 'Equipamiento', CLEANING: 'Limpieza', NOISE: 'Ruido', OTHER: 'Otro' };
 export const ROLES = { ADMIN: 'Administrador', RECEPTIONIST: 'Recepción', MEMBER: 'Miembro' };
 
 export const insignia = (estado, textos) =>
@@ -142,6 +143,10 @@ function campo(c, valor) {
       ${c.vacio ? `<option value="">${esc(c.vacio)}</option>` : ''}
       ${c.opciones.map(o => `<option value="${esc(o.v)}" ${String(o.v) === String(valor ?? c.v ?? '') ? 'selected' : ''}>${esc(o.l)}</option>`).join('')}
     </select></div>`;
+  }
+  if (t === 'textarea') {
+    const extra = ['rows', 'maxlength', 'placeholder'].filter(a => c[a] !== undefined).map(a => `${a}="${esc(c[a])}"`).join(' ');
+    return `<div class="${clase}"><label for="${id}">${esc(c.l)}</label><textarea id="${id}" name="${c.n}" ${req} ${extra}>${esc(valor ?? c.v ?? '')}</textarea></div>`;
   }
   const v = t === 'time' && valor ? hora(valor) : (valor ?? c.v ?? '');
   const extra = ['min', 'max', 'step', 'placeholder'].filter(a => c[a] !== undefined).map(a => `${a}="${esc(c[a])}"`).join(' ');
